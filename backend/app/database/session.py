@@ -3,10 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 import os
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+asyncpg://postgres:postgres@localhost:5432/sweetshop"
-)
+DATABASE_URL = "postgresql+asyncpg://postgres:3030@localhost:5432/sweetshop"
 
 engine = create_async_engine(DATABASE_URL, echo=False)
 
