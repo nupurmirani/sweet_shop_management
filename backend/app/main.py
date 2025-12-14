@@ -1,19 +1,25 @@
 from fastapi import FastAPI
-from sqlmodel import SQLModel
-from app.database.session import engine
-from app.routes import auth
-from contextlib import asynccontextmanager
-from app.routes import sweets
+from fastapi.middleware.cors import CORSMiddleware
+from app.routes.auth import router as auth_router
+from app.routes.sweets import router as sweets_router
+from app.routes.inventory import router as inventory_router
+from app.database.session import init_db
+from app.core.config import settings
 
-app = FastAPI(title="Sweet Shop Management System")
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.on_event("startup")
 async def on_startup():
-    async with engine.begin() as conn:
-        await conn.run_sync(SQLModel.metadata.create_all)
-app.include_router(auth.router, prefix="/routes/auth", tags=["Auth"])
-app.include_router(sweets.router, prefix="/api/sweets", tags=["Sweets"])
+    await init_db()
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+app.include_router(auth_router, prefix=f"{settings.api_v1_prefix}/auth", tags=["Auth"])
+app.include_router(sweets_router, prefix=f"{settings.api_v1_prefix}/sweets", tags=["Sweets"])
+app.include_router(inventory_router, prefix=f"{settings.api_v1_prefix}/sweets", tags=["Inventory"])
